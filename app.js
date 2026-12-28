@@ -158,6 +158,7 @@ const copyOf = (src, w, h) => { const c = document.createElement("canvas"); c.wi
 const count = P => P.stamps.length + P.stars.filter((T, n) => !T.seed.dir && !(T.tr.size === 0 && P.stars.some((o, m) => m !== n && [...T.all].some(([i, p]) => { const q = o.all.get(i); return q && Math.hypot(q.cx - p.cx, q.cy - p.cy) < 30 * q.k + 12; })))).length; // pieces of one star count once
 async function work(it, hint, play){
   it.busy = true; it.finished = false; it.startedAt = performance.now(); it.pick = false;
+  it.q(".card-top").hidden = false; it.q(".status").hidden = false;
   it.q(".cancel").hidden = true;
   it.q(".stage").classList.remove("pick"); bar(it, 0); updateWorkflow();
   try {
@@ -181,7 +182,9 @@ async function work(it, hint, play){
     say(it, `Taking off ${n === 1 ? "the star" : n + " stars"}… keep this page open.`);
     it.out = await writeClean(V, P, it.showAt, (f, before) => { it[before ? "A" : "B"] = copyOf(f, it.w, it.h); if (before) { fit(it); videos(it, false); draw(it, full(it), true); tag(it, "Before"); } }, p => bar(it, 0.6 + p * 0.4));
     bar(it, null); it.q(".actions").hidden = false; it.q(".sound").hidden = !it.out.sound; it.good = n === 1 ? "1 star removed" : n + " stars removed";
-    say(it, it.good + ". " + (it.out.soundLost ? "This video's sound could not be copied. " : it.out.sound ? "Sound kept as it was. " : "") + "Download your MP4 below.", it.out.soundLost ? "warn" : "ok");
+    it.q(".card-top").hidden = true;
+    if (it.out.soundLost) say(it, "This video's sound could not be copied.", "warn");
+    else { say(it, ""); it.q(".status").hidden = true; }
     const v = it.q(".after"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(it.out.blob); it.done = true; it.finished = true; it.q(".eta").textContent = "Ready to download"; setCompare(it, 0);
     if (play) boom(it); else { draw(it, full(it), false); tag(it, it.good, true); playBoth(it); }
   } catch (e) {
