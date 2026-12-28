@@ -8,13 +8,150 @@ Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/), unchanged. Its source
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gemini Star Remover for Videos</title>
+<title>Gemini Star Remover for Videos ? Remove Gemini Stars Locally</title>
+<meta name="description" content="Remove visible Gemini star watermarks from your own videos in your browser. Runs locally on your device, keeps the rest of the scene intact, and exports an MP4.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="theme-color" content="#F5F6F8">
+<meta name="color-scheme" content="light">
+<meta name="application-name" content="Star Remover">
+<meta name="apple-mobile-web-app-title" content="Star Remover">
+<meta name="author" content="Samir Shaikh">
+<meta name="creator" content="Samir Shaikh">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://star-remover-v2.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://star-remover-v2.vercel.app/">
+<link rel="alternate" hreflang="x-default" href="https://star-remover-v2.vercel.app/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Star Remover">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Gemini Star Remover for Videos ? Remove Gemini Stars Locally">
+<meta property="og:description" content="Remove visible Gemini star watermarks from your own videos in your browser. Runs locally on your device and exports an MP4.">
+<meta property="og:url" content="https://star-remover-v2.vercel.app/">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Gemini Star Remover for Videos ? Remove Gemini Stars Locally">
+<meta name="twitter:description" content="Remove visible Gemini star watermarks from your own videos in your browser. Runs locally on your device and exports an MP4.">
+
+<meta property="article:modified_time" content="2026-04-04">
+<meta name="last-modified" content="2026-04-04">
+
 <link rel="stylesheet" href="styles.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://star-remover-v2.vercel.app/#website",
+      "url": "https://star-remover-v2.vercel.app/",
+      "name": "Star Remover",
+      "description": "Browser-based tool for removing visible Gemini star watermarks from your own videos.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://star-remover-v2.vercel.app/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://star-remover-v2.vercel.app/#person",
+      "name": "Samir Shaikh",
+      "url": "https://samir-portfolio-dev.vercel.app/"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://star-remover-v2.vercel.app/#webpage",
+      "url": "https://star-remover-v2.vercel.app/",
+      "name": "Gemini Star Remover for Videos ? Remove Gemini Stars Locally",
+      "description": "Remove visible Gemini star watermarks from your own videos in your browser. Runs locally on your device, keeps the rest of the scene intact, and exports an MP4.",
+      "isPartOf": {
+        "@id": "https://star-remover-v2.vercel.app/#website"
+      },
+      "about": {
+        "@id": "https://star-remover-v2.vercel.app/#software"
+      },
+      "inLanguage": "en",
+      "dateModified": "2026-04-04"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://star-remover-v2.vercel.app/#software",
+      "name": "Gemini Star Remover for Videos",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "VideoEditingApplication",
+      "operatingSystem": "Web browser (Chrome desktop recommended)",
+      "url": "https://star-remover-v2.vercel.app/",
+      "description": "A browser-based tool that removes visible Gemini star watermarks from your own videos while keeping the rest of the scene intact. Processing runs locally on your device and exports an MP4.",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Removes visible Gemini star watermarks from videos",
+        "Runs locally in the browser; files are not uploaded",
+        "Exports MP4 output",
+        "Supports MP4, MOV, M4V, and WEBM input formats",
+        "Keeps video size and length; preserves sound when supported"
+      ],
+      "browserRequirements": "Requires a browser with VideoDecoder and VideoEncoder support. Chrome on desktop recommended.",
+      "creator": {
+        "@id": "https://star-remover-v2.vercel.app/#person"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://star-remover-v2.vercel.app/#faq",
+      "isPartOf": {
+        "@id": "https://star-remover-v2.vercel.app/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Star Remover upload my videos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Star Remover processes videos locally in your browser. Your files are not uploaded."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What video formats does Star Remover support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Star Remover accepts MP4, MOV, M4V, and WEBM video files and exports a cleaned MP4."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Star Remover remove the hidden SynthID watermark?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Star Remover removes only the visible Gemini star watermark. It does not remove Google's hidden SynthID watermark."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which browser works best for Star Remover?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Chrome on desktop works best. The tool requires browser support for VideoDecoder and VideoEncoder."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <main>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.5c.8 6.2 4.3 9.7 10.5 10.5-6.2.8-9.7 4.3-10.5 10.5C11.2 16.3 7.7 12.8 1.5 12 7.7 11.2 11.2 7.7 12 1.5Z" fill="currentColor"/></svg></span><span>STAR REMOVER</span></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><img src="public/image.png" alt=""></span><span>STAR REMOVER</span></div>
     <span class="local-badge">Runs on your device</span>
   </header>
   <section class="hero" aria-labelledby="page-title">
@@ -78,25 +215,67 @@ Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/), unchanged. Its source
     </ol>
     <ul id="list"></ul>
   </section>
+  <section class="seo-section" aria-labelledby="how-it-works-title">
+    <div class="seo-block">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-it-works-title">Remove a Gemini star watermark in your browser</h2>
+      <p class="seo-lead">Star Remover detects the visible Gemini star in your video and cleans those frames locally on your device. Your video is not uploaded to a server.</p>
+      <ol class="how-steps">
+        <li><strong>Add your video.</strong> Drop an MP4, MOV, M4V, or WEBM file into the tool.</li>
+        <li><strong>Processing runs locally.</strong> The tool looks for visible Gemini stars frame by frame in your browser.</li>
+        <li><strong>Save the cleaned MP4.</strong> Download the result when processing finishes. Sound is kept when supported.</li>
+      </ol>
+    </div>
+
+    <div class="seo-block" aria-labelledby="faq-title">
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Does Star Remover upload my videos?</summary>
+          <p>No. Star Remover processes videos locally in your browser. Your files are not uploaded.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What video formats does Star Remover support?</summary>
+          <p>Star Remover accepts MP4, MOV, M4V, and WEBM video files and exports a cleaned MP4.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does Star Remover remove the hidden SynthID watermark?</summary>
+          <p>No. Star Remover removes only the visible Gemini star watermark. It does not remove Google's hidden SynthID watermark.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which browser works best for Star Remover?</summary>
+          <p>Chrome on desktop works best. The tool requires browser support for VideoDecoder and VideoEncoder.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <footer class="ft">
     <ul class="ft-chips">
       <li>Best in Chrome on desktop</li>
       <li>MP4 export</li>
-      <li>Same size &amp; length · sound when supported</li>
+      <li>Same size &amp; length ? sound when supported</li>
     </ul>
 
     <p class="ft-note">
-      <span aria-hidden="true">ⓘ</span>
+      <span aria-hidden="true">?</span>
       <span>Removes only the visible Gemini star, not Google's hidden SynthID watermark.
       Use it on your own videos and say they're AI-generated when you share them.</span>
     </p>
 
     <div class="ft-bottom">
-      <span>Build by <a href="https://samir-portfolio-dev.vercel.app/" target="_blank" rel="noopener">Samir Shaikh</a></span>
-      <span>Built with <a href="https://github.com/Vanilagy/mediabunny" target="_blank" rel="noopener">Mediabunny</a> (MPL 2.0)</span>
+      <span>Build by <a href="https://samir-portfolio-dev.vercel.app/" target="_blank" rel="noopener noreferrer">Samir Shaikh</a></span>
+      <span>Built with <a href="https://github.com/Vanilagy/mediabunny" target="_blank" rel="noopener noreferrer">Mediabunny</a> (MPL 2.0)</span>
     </div>
   </footer>
 </main>
+<noscript>
+  <style>.workspace,.privacy,.queue{display:none!important}</style>
+  <p style="max-width:720px;margin:24px auto;padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#20242b;font-family:system-ui,sans-serif;">
+    Star Remover needs JavaScript to process videos locally in your browser. Enable JavaScript and open this page in Chrome on desktop.
+  </p>
+</noscript>
 <script src="vendor/mediabunny.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
