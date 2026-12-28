@@ -101,18 +101,19 @@ ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18p
 #list>li.is-done .actions .save{grid-column:1/-1;background:#1f242c;color:#fff;border:0;transition:background .18s}
 #list>li.is-done .actions .save.saved{background:#18764F}
 #list>li.is-done .actions button:not(.save){background:#f7f8fa;color:#1f242c;border:1px solid #e5e7eb}
-#list>li.is-done .actions .compare-btn[aria-pressed="true"]{background:#FFF4CC;border-color:#D6BC64;color:#5E4C16}
-#list>li.is-done .actions .compare-btn{grid-column:1/-1;height:40px;min-height:40px;font-size:.8rem}
 #list>li.is-done .actions .again:has(~ .sound[hidden]){grid-column:1/-1}
-#list>li.is-done .remove-done{grid-column:1/-1;justify-self:center;min-height:32px;padding:4px 12px;border:0;border-radius:999px;background:transparent;color:#64748b;font-size:.76rem;font-weight:600}
-#list>li.is-done .remove-done:hover{background:#F1F3F5;color:var(--ink)}
+.seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:#eef0f3;box-shadow:inset 2px 2px 5px #dde1e6,inset -2px -2px 5px #fff}
+.seg button{height:40px;min-height:40px;padding:0 12px;border:0;border-radius:999px;cursor:pointer;background:transparent;color:#64748b;font-size:.83rem;font-weight:600;transition:background .15s,color .15s,box-shadow .15s}
+.seg button[aria-pressed="true"]{background:#fff;color:#1f242c;box-shadow:0 2px 8px rgba(15,23,42,.1)}
+.remove{grid-column:1/-1;justify-self:center;align-self:center;min-height:36px;padding:8px 16px;border:0;border-radius:999px;background:none;cursor:pointer;color:#64748b;font-size:14px;font-weight:500}
+.remove:hover{color:#dc2626}
+.seg button:focus-visible,.remove:focus-visible{outline:2px solid #947311;outline-offset:2px}
 @media (min-width:900px){
   #list>li.is-done{max-width:760px;grid-template-columns:300px 1fr;column-gap:40px;row-gap:14px;padding:24px;align-items:center}
   #list>li.is-done .stage{grid-column:1;margin:0}
   #list>li.is-done .meta{grid-column:2;align-self:center;gap:14px}
   #list>li.is-done .progress-wrap{justify-content:flex-start}
   #list>li.is-done .eta,#list>li.is-done .result-summary,#list>li.is-done .status{text-align:left}
-  #list>li.is-done .remove-done{justify-self:start;padding-left:4px}
 }
 .card-top{display:flex;align-items:flex-start;gap:10px;min-width:0}
 .cancel{flex:0 0 auto;margin-left:auto;padding:5px 8px;min-height:32px;border:1px solid #E1E4E8;border-radius:8px;background:#fff;color:#59636F;font-size:.69rem}

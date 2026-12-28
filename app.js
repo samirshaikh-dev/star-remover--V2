@@ -107,7 +107,9 @@ function addCard(file){
     <div class="progress-wrap"><div class="track" role="progressbar" aria-label="Video processing progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="eta">In queue</span></div>
     <p class="result-summary" hidden></p>
     <p class="status" role="status" aria-live="polite">Waiting…</p>
-    <div class="actions" hidden><button type="button" class="primary save">Download MP4</button><button type="button" class="ghost again">Play again</button><button type="button" class="ghost sound" hidden>Sound on</button><button type="button" class="ghost compare-btn" aria-pressed="false">Show Before</button><button type="button" class="remove-done">Remove</button></div></div>`;
+    <div class="seg" role="group" aria-label="Preview" hidden><button type="button" data-view="before" aria-pressed="false">Before</button><button type="button" data-view="after" aria-pressed="true">After</button></div>
+    <div class="actions" hidden><button type="button" class="primary save">Download MP4</button><button type="button" class="ghost again">Play again</button><button type="button" class="ghost sound" hidden>Sound on</button></div>
+    <button type="button" class="remove" hidden>Remove</button></div>`;
   li.querySelector(".name").textContent = file.name;
   li.querySelector(".file-mark").textContent = (file.name.split(".").pop() || "VID").slice(0, 4).toUpperCase();
   list.appendChild(li); queue.hidden = false;
@@ -161,7 +163,7 @@ function removeItem(it){
   if (it.url) URL.revokeObjectURL(it.url);
   const afterSrc = it.q(".after").src;
   if (afterSrc && afterSrc.startsWith("blob:")) URL.revokeObjectURL(afterSrc);
-  const focusTarget = it.li.nextElementSibling?.querySelector(".remove-done, .cancel") || it.li.previousElementSibling?.querySelector(".remove-done, .cancel") || $("file");
+  const focusTarget = it.li.nextElementSibling?.querySelector(".remove, .cancel") || it.li.previousElementSibling?.querySelector(".remove, .cancel") || $("file");
   it.li.remove();
   const idx = items.indexOf(it);
   if (idx !== -1) items.splice(idx, 1);
@@ -183,6 +185,7 @@ async function work(it, hint, play){
   it.li.setAttribute("aria-busy", "true");
   it.li.classList.remove("is-done");
   it.q(".card-top").hidden = false; it.q(".status").hidden = false; it.q(".result-summary").hidden = true;
+  it.q(".seg").hidden = true; it.q(".remove").hidden = true;
   it.q(".cancel").hidden = true;
   it.q(".cancel").hidden = true;
   it.q(".stage").classList.remove("pick"); bar(it, 0); updateWorkflow();
@@ -216,7 +219,9 @@ async function work(it, hint, play){
     if (it.out.soundLost) say(it, "This video's sound could not be copied.", "warn");
     else { say(it, ""); it.q(".status").hidden = true; }
     const v = it.q(".after"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(it.out.blob); it.done = true; it.finished = true; it.li.classList.add("is-done"); it.q(".eta").textContent = "Ready to download"; setCompare(it, 0);
-    it.q(".compare-btn").setAttribute("aria-pressed", "false"); it.q(".compare-btn").textContent = "Show Before";
+    it.q(".seg").hidden = false; it.q(".remove").hidden = false;
+    it.q('.seg button[data-view="before"]').setAttribute("aria-pressed", "false");
+    it.q('.seg button[data-view="after"]').setAttribute("aria-pressed", "true");
     if (play) boom(it); else { draw(it, full(it), false); tag(it, it.good, true); playBoth(it); }
   } catch (e) {
     bar(it, null); it.error = e;
@@ -293,20 +298,21 @@ function wire(it){
     if (it.busy || it.done) return;
     removeItem(it).focus();
   });
-  it.q(".remove-done").addEventListener("click", () => {
+  it.q(".remove").addEventListener("click", () => {
     if (it.busy) return;
     removeItem(it).focus();
   });
-  const cmpBtn = it.q(".compare-btn");
-  cmpBtn.addEventListener("click", () => {
-    if (!it.done || it.busy || it.raf) return;
-    const showBefore = cmpBtn.getAttribute("aria-pressed") !== "true";
-    cmpBtn.setAttribute("aria-pressed", String(showBefore));
-    cmpBtn.textContent = showBefore ? "Show After" : "Show Before";
-    b.currentTime = a.currentTime;
-    b.hidden = !showBefore;
-    setCompare(it, showBefore ? 100 : 0);
-    tag(it, showBefore ? "Before" : it.good, !showBefore);
+  const segBtns = it.li.querySelectorAll(".seg button");
+  segBtns.forEach((btn, i) => {
+    btn.addEventListener("click", () => {
+      if (!it.done || it.busy || it.raf) return;
+      const showBefore = i === 0;
+      segBtns.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      b.currentTime = a.currentTime;
+      b.hidden = !showBefore;
+      setCompare(it, showBefore ? 100 : 0);
+      tag(it, showBefore ? "Before" : it.good, !showBefore);
+    });
   });
   st.addEventListener("keydown", e => {
     if (e.key !== "Enter" && e.key !== " ") return;
