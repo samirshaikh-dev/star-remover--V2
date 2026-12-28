@@ -104,7 +104,6 @@ function addCard(file){
   const li = document.createElement("li");
   li.innerHTML = `<div class="stage" hidden><canvas aria-hidden="true"></canvas><video class="after" playsinline muted loop hidden></video><video class="before" playsinline muted loop preload="metadata" hidden></video><span class="tag" hidden></span></div>
     <div class="meta"><div class="card-top"><div class="file-heading"><span class="file-mark" aria-hidden="true"></span><canvas class="thumbnail" width="108" height="84" aria-hidden="true" hidden></canvas><div class="file-copy"><h3 class="name"></h3><div class="file-hint">MP4 output</div></div></div><button type="button" class="cancel">Cancel</button></div>
-    <div class="compare-control" hidden><span>Before</span><input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Move the slider to compare original and cleaned video"><span>After</span></div>
     <div class="progress-wrap"><div class="track" role="progressbar" aria-label="Video processing progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="eta">In queue</span></div>
     <p class="status" role="status" aria-live="polite">Waiting…</p>
     <div class="actions" hidden><button type="button" class="primary save">Download MP4</button><button type="button" class="ghost again">Play again</button><button type="button" class="ghost sound" hidden>Sound on</button></div></div>`;
@@ -143,9 +142,6 @@ function bar(it, p){
 }
 function setCompare(it, value){
   const normalized = Math.max(0, Math.min(100, Number(value)));
-  const range = it.q(".compare-range");
-  range.value = normalized;
-  range.setAttribute("aria-valuetext", `Before ${normalized} percent, after ${100 - normalized} percent`);
   it.q(".stage").style.setProperty("--compare-split", normalized + "%");
 }
 function updateWorkflow(){
@@ -162,7 +158,7 @@ const copyOf = (src, w, h) => { const c = document.createElement("canvas"); c.wi
 const count = P => P.stamps.length + P.stars.filter((T, n) => !T.seed.dir && !(T.tr.size === 0 && P.stars.some((o, m) => m !== n && [...T.all].some(([i, p]) => { const q = o.all.get(i); return q && Math.hypot(q.cx - p.cx, q.cy - p.cy) < 30 * q.k + 12; })))).length; // pieces of one star count once
 async function work(it, hint, play){
   it.busy = true; it.finished = false; it.startedAt = performance.now(); it.pick = false;
-  it.q(".cancel").hidden = true; it.q(".compare-control").hidden = true;
+  it.q(".cancel").hidden = true;
   it.q(".stage").classList.remove("pick"); bar(it, 0); updateWorkflow();
   try {
     if (!canWork) throw new Error("enc");
@@ -173,7 +169,7 @@ async function work(it, hint, play){
     if (hint) { cancelAnimationFrame(it.raf); it.raf = 0; it.q(".after").pause(); it.q(".before").pause(); }
     const was = V.plan ? count(V.plan) : 0, P = await makePlan(V, p => { bar(it, p * 0.6); return breathe(); }, hint), n = count(P); it.plan = P;
     if (!n || (hint && n === was)) { bar(it, null);
-      if (n) { say(it, "No star found at that spot. Pause on the visible star and tap its center to check again.", "warn"); it.q(".eta").textContent = "Ready to download"; it.q(".compare-control").hidden = false; it.busy = false; it.finished = true; playBoth(it); updateWorkflow(); return; }
+      if (n) { say(it, "No star found at that spot. Pause on the visible star and tap its center to check again.", "warn"); it.q(".eta").textContent = "Ready to download"; it.busy = false; it.finished = true; playBoth(it); updateWorkflow(); return; }
       it.B = it.A; videos(it, false); fit(it); draw(it, full(it), true); it.pick = true; it.q(".stage").classList.add("pick"); tag(it, "Tap the star");
       say(it, hint ? "No visible star found there. Tap directly on the center of the star and try again." : "No visible Gemini star found. If one remains, tap its center in the preview to check again.", "warn"); it.q(".eta").textContent = "No changes"; it.q(".cancel").textContent = "Remove"; it.q(".cancel").hidden = false; it.busy = false; it.finished = true; updateWorkflow(); return;
     }
@@ -184,9 +180,9 @@ async function work(it, hint, play){
     const xs = it.views.flatMap(v => [v.x - v.size, v.x + v.size]), ys = it.views.flatMap(v => [v.y - v.size, v.y + v.size]), x1 = Math.min(...xs), x2 = Math.max(...xs), y1 = Math.min(...ys), y2 = Math.max(...ys); it.view = { x: (x1 + x2) / 2, y: (y1 + y2) / 2, size: Math.max(x2 - x1, y2 - y1) * 1.7 };
     say(it, `Taking off ${n === 1 ? "the star" : n + " stars"}… keep this page open.`);
     it.out = await writeClean(V, P, it.showAt, (f, before) => { it[before ? "A" : "B"] = copyOf(f, it.w, it.h); if (before) { fit(it); videos(it, false); draw(it, full(it), true); tag(it, "Before"); } }, p => bar(it, 0.6 + p * 0.4));
-    bar(it, null); it.q(".actions").hidden = false; it.q(".sound").hidden = !it.out.sound; it.q(".compare-control").hidden = false; it.good = n === 1 ? "1 star removed" : n + " stars removed";
-    say(it, it.good + ". " + (it.out.soundLost ? "This video's sound could not be copied. " : it.out.sound ? "Sound kept as it was. " : "") + "Compare the result below, then download your MP4.", it.out.soundLost ? "warn" : "ok");
-    const v = it.q(".after"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(it.out.blob); it.done = true; it.finished = true; it.q(".eta").textContent = "Ready to download"; setCompare(it, 50);
+    bar(it, null); it.q(".actions").hidden = false; it.q(".sound").hidden = !it.out.sound; it.good = n === 1 ? "1 star removed" : n + " stars removed";
+    say(it, it.good + ". " + (it.out.soundLost ? "This video's sound could not be copied. " : it.out.sound ? "Sound kept as it was. " : "") + "Download your MP4 below.", it.out.soundLost ? "warn" : "ok");
+    const v = it.q(".after"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(it.out.blob); it.done = true; it.finished = true; it.q(".eta").textContent = "Ready to download"; setCompare(it, 0);
     if (play) boom(it); else { draw(it, full(it), false); tag(it, it.good, true); playBoth(it); }
   } catch (e) {
     bar(it, null); it.error = e;
@@ -258,7 +254,6 @@ function wire(it){
   st.setAttribute("aria-label", "Video preview. Press Enter to check the center of the preview for a star.");
   const spot = e => { const rc = st.getBoundingClientRect(), v = it.done ? full(it) : it.v; return { cx: v.x + (e.clientX - rc.left) / rc.width * v.w, cy: v.y + (e.clientY - rc.top) / rc.height * v.h }; };
   const point = hint => { it.busy = true; it.q(".cancel").hidden = true; updateWorkflow(); line = line.then(() => it.cancelled ? undefined : work(it, hint, false)); };
-  it.q(".compare-range").addEventListener("input", e => setCompare(it, e.target.value));
   it.q(".cancel").addEventListener("click", () => {
     if (it.busy || it.done) return;
     it.cancelled = true;
@@ -284,7 +279,7 @@ function wire(it){
     if (it.pick) { point({ ...spot(e), i: 0 }); return; }
     if (it.done) { a.pause(); b.pause(); b.currentTime = a.currentTime; down = spot(e); downAt = performance.now(); timer = setTimeout(() => { held = true; b.hidden = false; setCompare(it, 100); tag(it, "Before"); }, 220); } // hold: before. a short tap: there is still a star here
   });
-  const release = e => { if (!down) return; clearTimeout(timer); const p = down; down = null; if (held) { held = false; setCompare(it, it.q(".compare-range").value); tag(it, it.good, true); a.play().catch(() => {}); b.play().catch(() => {}); } else if (e.type === "pointerup") { const T = it.V.times, now = a.currentTime + T[0]; let i = 0; while (i < T.length - 1 && T[i + 1] <= now + 0.001) i++; point({ ...p, i }); } else a.play().catch(() => {}); };
+  const release = e => { if (!down) return; clearTimeout(timer); const p = down; down = null; if (held) { held = false; setCompare(it, 0); tag(it, it.good, true); a.play().catch(() => {}); b.play().catch(() => {}); } else if (e.type === "pointerup") { const T = it.V.times, now = a.currentTime + T[0]; let i = 0; while (i < T.length - 1 && T[i + 1] <= now + 0.001) i++; point({ ...p, i }); } else a.play().catch(() => {}); };
   ["pointerup", "pointerleave", "pointercancel"].forEach(t => st.addEventListener(t, release));
   st.addEventListener("contextmenu", e => e.preventDefault());
   it.q(".save").addEventListener("click", () => {
