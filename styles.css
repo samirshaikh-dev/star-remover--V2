@@ -85,6 +85,24 @@ button:focus-visible,a:focus-visible,.stage:focus-visible,.drop:focus-within{out
 button[disabled]{opacity:.45;cursor:default}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
 #list>li{display:block;overflow:hidden;background:var(--surface);border-radius:22px;padding:12px;border:1px solid #E6E9EE;box-shadow:var(--shadow)}
+#list>li.is-done{max-width:380px;width:100%;margin:0 auto;padding:20px;display:grid;gap:14px;border-radius:24px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(14px);box-shadow:8px 8px 24px #e1e5ea,-8px -8px 24px #fff}
+#list>li.is-done .stage{width:100%!important;border-radius:16px}
+#list>li.is-done .meta{display:grid;grid-template-columns:1fr;gap:14px;padding:0}
+#list>li.is-done .progress-wrap{justify-content:center}
+#list>li.is-done .eta{text-align:center;font-size:13px;font-weight:600;color:#64748b}
+#list>li.is-done .status{text-align:center}
+#list>li.is-done .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#list>li.is-done .actions button{height:48px;border-radius:999px;font-weight:600;padding:0 16px}
+#list>li.is-done .actions .save{grid-column:1/-1;background:#1f242c;color:#fff;border:0}
+#list>li.is-done .actions button:not(.save){background:#f7f8fa;color:#1f242c;border:1px solid #e5e7eb}
+#list>li.is-done .actions .again:has(~ .sound[hidden]){grid-column:1/-1}
+@media (min-width:900px){
+  #list>li.is-done{max-width:760px;grid-template-columns:300px 1fr;column-gap:40px;row-gap:14px;padding:24px;align-items:center}
+  #list>li.is-done .stage{grid-column:1;margin:0}
+  #list>li.is-done .meta{grid-column:2;align-self:center;gap:14px}
+  #list>li.is-done .progress-wrap{justify-content:flex-start}
+  #list>li.is-done .eta,#list>li.is-done .status{text-align:left}
+}
 .card-top{display:flex;align-items:flex-start;gap:10px;min-width:0}
 .cancel{flex:0 0 auto;margin-left:auto;padding:5px 8px;min-height:32px;border:1px solid #E1E4E8;border-radius:8px;background:#fff;color:#59636F;font-size:.69rem}
 .cancel:hover{border-color:#DCA995;background:#FFF7F3;color:#81370E}
