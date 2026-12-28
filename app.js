@@ -66,7 +66,7 @@ async function writeClean(V, plan, showAt, onShow, tick){
 }
 const codecOf = t => t.getCodec ? t.getCodec() : t.codec, turnOf = t => t.getRotation ? t.getRotation() : t.rotation;
 
-const $ = id => document.getElementById(id), list = $("list"), queue = $("queue"), videoCount = $("video-count"), workflow = $("workflow"), uploadError = $("upload-error"), items = [];
+const $ = id => document.getElementById(id), list = $("list"), queue = $("queue"), videoCount = $("video-count"), clearDone = $("clear-done"), workflow = $("workflow"), uploadError = $("upload-error"), items = [];
 const scrollBehavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 const demoPreview = $("demo-preview"), demoRange = $("demo-range");
 demoRange.addEventListener("input", () => {
@@ -105,8 +105,9 @@ function addCard(file){
   li.innerHTML = `<div class="stage" hidden><canvas aria-hidden="true"></canvas><video class="after" playsinline muted loop hidden></video><video class="before" playsinline muted loop preload="metadata" hidden></video><span class="tag" hidden></span></div>
     <div class="meta"><div class="card-top"><div class="file-heading"><span class="file-mark" aria-hidden="true"></span><canvas class="thumbnail" width="108" height="84" aria-hidden="true" hidden></canvas><div class="file-copy"><h3 class="name"></h3><div class="file-hint">MP4 output</div></div></div><button type="button" class="cancel">Cancel</button></div>
     <div class="progress-wrap"><div class="track" role="progressbar" aria-label="Video processing progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="eta">In queue</span></div>
+    <p class="result-summary" hidden></p>
     <p class="status" role="status" aria-live="polite">Waiting…</p>
-    <div class="actions" hidden><button type="button" class="primary save">Download MP4</button><button type="button" class="ghost again">Play again</button><button type="button" class="ghost sound" hidden>Sound on</button></div></div>`;
+    <div class="actions" hidden><button type="button" class="primary save">Download MP4</button><button type="button" class="ghost again">Play again</button><button type="button" class="ghost sound" hidden>Sound on</button><button type="button" class="ghost compare-btn" aria-pressed="false">Show Before</button><button type="button" class="remove-done">Remove</button></div></div>`;
   li.querySelector(".name").textContent = file.name;
   li.querySelector(".file-mark").textContent = (file.name.split(".").pop() || "VID").slice(0, 4).toUpperCase();
   list.appendChild(li); queue.hidden = false;
@@ -134,10 +135,10 @@ function bar(it, p){
   it.q(".track i").style.width = (value || 0) + "%";
   const eta = it.q(".eta");
   if (value == null) eta.textContent = it.done ? "Ready to download" : it.error ? "Needs attention" : "In queue";
-  else if (!value || !it.startedAt || performance.now() - it.startedAt < 1200) eta.textContent = "Estimating time…";
+  else if (!value || !it.startedAt || performance.now() - it.startedAt < 1200) eta.textContent = `${value}% · Estimating…`;
   else {
     const seconds = Math.max(1, Math.ceil((performance.now() - it.startedAt) / 1000 * (100 - value) / value));
-    eta.textContent = seconds < 60 ? `About ${seconds}s left` : `About ${Math.ceil(seconds / 60)}m left`;
+    eta.textContent = seconds < 60 ? `${value}% · About ${seconds}s left` : `${value}% · About ${Math.ceil(seconds / 60)}m left`;
   }
 }
 function setCompare(it, value){
@@ -152,14 +153,37 @@ function updateWorkflow(){
     if (index === step) el.setAttribute("aria-current", "step");
     else el.removeAttribute("aria-current");
   }
+  clearDone.hidden = !items.some(it => it.finished && !it.busy);
 }
+function removeItem(it){
+  cancelAnimationFrame(it.raf);
+  it.cancelled = true;
+  if (it.url) URL.revokeObjectURL(it.url);
+  const afterSrc = it.q(".after").src;
+  if (afterSrc && afterSrc.startsWith("blob:")) URL.revokeObjectURL(afterSrc);
+  const focusTarget = it.li.nextElementSibling?.querySelector(".remove-done, .cancel") || it.li.previousElementSibling?.querySelector(".remove-done, .cancel") || $("file");
+  it.li.remove();
+  const idx = items.indexOf(it);
+  if (idx !== -1) items.splice(idx, 1);
+  const total = items.length;
+  videoCount.textContent = total + (total === 1 ? " video" : " videos");
+  queue.hidden = total === 0;
+  updateWorkflow();
+  return focusTarget;
+}
+clearDone.addEventListener("click", () => {
+  for (const it of [...items]) if (it.finished && !it.busy) removeItem(it);
+  $("file").focus();
+});
 const copyOf = (src, w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(src, 0, 0, w, h); return c; };
 
 const count = P => P.stamps.length + P.stars.filter((T, n) => !T.seed.dir && !(T.tr.size === 0 && P.stars.some((o, m) => m !== n && [...T.all].some(([i, p]) => { const q = o.all.get(i); return q && Math.hypot(q.cx - p.cx, q.cy - p.cy) < 30 * q.k + 12; })))).length; // pieces of one star count once
 async function work(it, hint, play){
   it.busy = true; it.finished = false; it.startedAt = performance.now(); it.pick = false;
+  it.li.setAttribute("aria-busy", "true");
   it.li.classList.remove("is-done");
-  it.q(".card-top").hidden = false; it.q(".status").hidden = false;
+  it.q(".card-top").hidden = false; it.q(".status").hidden = false; it.q(".result-summary").hidden = true;
+  it.q(".cancel").hidden = true;
   it.q(".cancel").hidden = true;
   it.q(".stage").classList.remove("pick"); bar(it, 0); updateWorkflow();
   try {
@@ -167,7 +191,9 @@ async function work(it, hint, play){
     say(it, hint ? "Looking at that place…" : "Looking for every star…"); let last = 0;
     const V = it.V || (it.V = await openVideo(it.file)), breathe = () => performance.now() - last > 40 ? new Promise(r => setTimeout(() => { last = performance.now(); r(); })) : null;
     if (!it.w) { it.w = V.w; it.h = V.h; const v = it.q(".before"); v.src = it.url;
-      const st = it.q(".stage"); st.hidden = false; st.style.aspectRatio = it.w + "/" + it.h; st.style.width = `min(100%, calc(64vh * ${(it.w / it.h).toFixed(4)}))`; it.q(".file-hint").textContent = `${it.w} × ${it.h} · MP4 output`; const f = asFrame(V.first, 0, 0); it.A = it.B = copyOf(f, it.w, it.h); f.close(); fit(it); draw(it, full(it), true); if (play) it.li.scrollIntoView({ block: "center", behavior: scrollBehavior }); }
+      const st = it.q(".stage"); st.hidden = false; st.style.aspectRatio = it.w + "/" + it.h; st.style.width = `min(100%, calc(64vh * ${(it.w / it.h).toFixed(4)}))`; it.q(".file-hint").textContent = `${it.w} × ${it.h} · MP4 output`; const f = asFrame(V.first, 0, 0); it.A = it.B = copyOf(f, it.w, it.h);
+      const tc = it.q(".thumbnail"), tx = tc.getContext("2d"); if (tx && tc.hidden) { tx.drawImage(f, 0, 0, tc.width, tc.height); tc.hidden = false; it.q(".file-mark").hidden = true; }
+      f.close(); fit(it); draw(it, full(it), true); if (play) it.li.scrollIntoView({ block: "center", behavior: scrollBehavior }); }
     if (hint) { cancelAnimationFrame(it.raf); it.raf = 0; it.q(".after").pause(); it.q(".before").pause(); }
     const was = V.plan ? count(V.plan) : 0, P = await makePlan(V, p => { bar(it, p * 0.6); return breathe(); }, hint), n = count(P); it.plan = P;
     if (!n || (hint && n === was)) { bar(it, null);
@@ -184,9 +210,13 @@ async function work(it, hint, play){
     it.out = await writeClean(V, P, it.showAt, (f, before) => { it[before ? "A" : "B"] = copyOf(f, it.w, it.h); if (before) { fit(it); videos(it, false); draw(it, full(it), true); tag(it, "Before"); } }, p => bar(it, 0.6 + p * 0.4));
     bar(it, null); it.q(".actions").hidden = false; it.q(".sound").hidden = !it.out.sound; it.good = n === 1 ? "1 star removed" : n + " stars removed";
     it.q(".card-top").hidden = true;
+    const summary = it.q(".result-summary");
+    summary.textContent = `${it.good} · ${it.out.sound ? "Sound kept" : it.out.soundLost ? "Sound unavailable" : "No sound"}`;
+    summary.hidden = false;
     if (it.out.soundLost) say(it, "This video's sound could not be copied.", "warn");
     else { say(it, ""); it.q(".status").hidden = true; }
     const v = it.q(".after"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(it.out.blob); it.done = true; it.finished = true; it.li.classList.add("is-done"); it.q(".eta").textContent = "Ready to download"; setCompare(it, 0);
+    it.q(".compare-btn").setAttribute("aria-pressed", "false"); it.q(".compare-btn").textContent = "Show Before";
     if (play) boom(it); else { draw(it, full(it), false); tag(it, it.good, true); playBoth(it); }
   } catch (e) {
     bar(it, null); it.error = e;
@@ -194,6 +224,7 @@ async function work(it, hint, play){
     it.q(".eta").textContent = "Needs attention"; it.q(".cancel").textContent = "Remove"; it.q(".cancel").hidden = false; it.finished = true;
   }
   it.busy = false;
+  it.li.setAttribute("aria-busy", "false");
   updateWorkflow();
 }
 
@@ -260,15 +291,22 @@ function wire(it){
   const point = hint => { it.busy = true; it.q(".cancel").hidden = true; updateWorkflow(); line = line.then(() => it.cancelled ? undefined : work(it, hint, false)); };
   it.q(".cancel").addEventListener("click", () => {
     if (it.busy || it.done) return;
-    it.cancelled = true;
-    if (it.url) URL.revokeObjectURL(it.url);
-    const focusTarget = it.li.nextElementSibling?.querySelector(".cancel") || it.li.previousElementSibling?.querySelector(".cancel") || $("file");
-    it.li.remove();
-    items.splice(items.indexOf(it), 1);
-    const total = items.length; videoCount.textContent = total + (total === 1 ? " video" : " videos");
-    queue.hidden = total === 0;
-    updateWorkflow();
-    focusTarget.focus();
+    removeItem(it).focus();
+  });
+  it.q(".remove-done").addEventListener("click", () => {
+    if (it.busy) return;
+    removeItem(it).focus();
+  });
+  const cmpBtn = it.q(".compare-btn");
+  cmpBtn.addEventListener("click", () => {
+    if (!it.done || it.busy || it.raf) return;
+    const showBefore = cmpBtn.getAttribute("aria-pressed") !== "true";
+    cmpBtn.setAttribute("aria-pressed", String(showBefore));
+    cmpBtn.textContent = showBefore ? "Show After" : "Show Before";
+    b.currentTime = a.currentTime;
+    b.hidden = !showBefore;
+    setCompare(it, showBefore ? 100 : 0);
+    tag(it, showBefore ? "Before" : it.good, !showBefore);
   });
   st.addEventListener("keydown", e => {
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -288,7 +326,11 @@ function wire(it){
   st.addEventListener("contextmenu", e => e.preventDefault());
   it.q(".save").addEventListener("click", () => {
     const l = document.createElement("a"); l.href = URL.createObjectURL(it.out.blob); l.download = it.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
-    say(it, "Saved as " + it.name + ". Look in your Downloads.", "ok");
+    const saveBtn = it.q(".save");
+    saveBtn.textContent = "Saved ✓";
+    saveBtn.classList.add("saved");
+    clearTimeout(it.savedTimer);
+    it.savedTimer = setTimeout(() => { saveBtn.textContent = "Download MP4"; saveBtn.classList.remove("saved"); }, 2000);
   });
   it.q(".again").addEventListener("click", () => { it.li.scrollIntoView({ block: "center", behavior: scrollBehavior }); boom(it); });
   it.q(".sound").addEventListener("click", () => { a.muted = !a.muted; it.q(".sound").textContent = a.muted ? "Sound on" : "Sound off"; if (!a.muted) for (const o of items) if (o !== it) { o.q(".after").muted = true; o.q(".sound").textContent = "Sound on"; } });

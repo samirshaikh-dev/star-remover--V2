@@ -63,13 +63,14 @@ Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/), unchanged. Its source
         <span>or choose a video from your device</span>
         <span class="choose-cta">Choose video</span>
         <span class="upload-formats" aria-label="Supported formats"><span>MP4</span><span>MOV</span><span>WEBM</span></span>
+        <span class="drop-sub">Runs locally in Chrome · Nothing is uploaded</span>
       </label>
       <p class="upload-error" id="upload-error" role="alert" hidden></p>
     </section>
   </div>
   <div class="privacy"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 4 5v4.1c0 4 2.6 6.8 6 8.4 3.4-1.6 6-4.4 6-8.4V5l-6-2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m7.5 9.8 1.7 1.7 3.5-3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Files are processed in this browser and never uploaded.</div>
   <section class="queue" id="queue" aria-labelledby="queue-title" hidden>
-    <div class="queue-head"><div><h2 class="queue-title" id="queue-title">Your videos</h2><p class="queue-caption">Review progress and save each finished MP4.</p></div><span class="queue-count" id="video-count">0 videos</span></div>
+    <div class="queue-head"><div><h2 class="queue-title" id="queue-title">Your videos</h2><p class="queue-caption">Review progress and save each finished MP4.</p></div><div class="queue-tools"><button type="button" class="clear-done" id="clear-done" hidden>Clear finished</button><span class="queue-count" id="video-count">0 videos</span></div></div>
     <ol class="workflow" id="workflow" aria-label="Processing steps">
       <li class="workflow-step" data-step="1"><span class="workflow-dot">1</span><span>Added</span></li>
       <li class="workflow-step" data-step="2"><span class="workflow-dot">2</span><span>Removing stars</span></li>
