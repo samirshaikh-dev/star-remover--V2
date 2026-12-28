@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://star-remover-v2.vercel.app/sitemap.xml

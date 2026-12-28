@@ -1,0 +1,22 @@
+# Star Remover
+
+> Star Remover is a browser-based tool that removes visible Gemini star watermarks from your own videos. Processing runs locally on the user's device and exports an MP4.
+
+## What it does
+- Removes visible Gemini star watermarks from videos.
+- Runs locally in the browser (no video upload).
+- Exports a cleaned MP4.
+- Supports MP4, MOV, M4V, and WEBM input formats.
+- Keeps video size and length; preserves sound when supported.
+
+## Important limits
+- Removes only the visible Gemini star watermark.
+- Does not remove Google's hidden SynthID watermark.
+- Best used in Chrome on desktop (requires VideoDecoder and VideoEncoder support).
+- Intended for use on your own videos. Users should disclose AI-generated content when sharing.
+
+## Key pages
+- Home / tool: https://star-remover-v2.vercel.app/
+
+## Creator
+- Samir Shaikh: https://samir-portfolio-dev.vercel.app/
