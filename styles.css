@@ -141,6 +141,8 @@ ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18p
 .actions .save{background:var(--ink);color:#fff}
 .actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin:0}
 .actions button{padding:9px 15px;min-height:42px;font-size:.83rem}
+.retry-row{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin:0}
+.retry-row button{padding:8px 14px;min-height:38px;font-size:.8rem}
 [hidden]{display:none!important}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .inapp{max-width:780px;margin:0 auto 16px;padding:13px 16px;border:1px solid #E6D59B;border-radius:12px;background:#FFF8DF;color:#574717;font-size:.87rem}
